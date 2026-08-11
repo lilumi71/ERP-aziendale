@@ -1,0 +1,11 @@
+{% load crm_extras %}
+<div class="subnav">
+  <a href="{% url 'crm:pipeline' %}" class="{% if attivo == 'pipeline' %}active{% endif %}">Pipeline</a>
+  {% if request.user|is_direttore %}
+    <a href="{% url 'crm:direzione' %}" class="{% if attivo == 'direzione' %}active{% endif %}">Direzione</a>
+  {% endif %}
+  <a href="{% url 'crm:oggi' %}" class="{% if attivo == 'oggi' %}active{% endif %}">Attività di oggi</a>
+  <a href="{% url 'crm:cassa' %}" class="{% if attivo == 'cassa' %}active{% endif %}">Flusso di cassa</a>
+  <a href="{% url 'crm:aziende_lista' %}" class="{% if attivo == 'aziende' %}active{% endif %}">Aziende</a>
+  <a href="{% url 'crm:contatti_lista' %}" class="{% if attivo == 'contatti' %}active{% endif %}">Contatti</a>
+</div>

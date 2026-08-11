@@ -1,0 +1,38 @@
+{% extends "core/base.html" %}
+{% block title %}Preventivatore – ERP Aziendale{% endblock %}
+{% block content %}
+  <h1>Preventivatore</h1>
+  {% include "preventivi/_subnav.html" with attivo="preventivi" %}
+
+  <div class="toolbar">
+    <form method="get" style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+      <input type="text" name="q" value="{{ termine }}" placeholder="Cerca numero o cliente...">
+      <select name="stato" onchange="this.form.submit()">
+        <option value="">Tutti gli stati</option>
+        {% for valore, etichetta in stati %}
+          <option value="{{ valore }}" {% if stato == valore %}selected{% endif %}>{{ etichetta }}</option>
+        {% endfor %}
+      </select>
+      <button class="btn secondary small" type="submit">Filtra</button>
+    </form>
+    <a class="btn" href="{% url 'preventivi:nuovo' %}" style="margin-left:auto;">+ Nuovo preventivo</a>
+  </div>
+
+  <table class="data">
+    <thead><tr><th>Numero</th><th>Cliente</th><th>Rev.</th><th>Stato</th><th>Totale</th><th>Creato</th></tr></thead>
+    <tbody>
+      {% for p in preventivi %}
+        <tr>
+          <td><a href="{{ p.get_absolute_url }}">{{ p.numero }}</a></td>
+          <td>{{ p.cliente|default:"—" }}</td>
+          <td>{{ p.versione }}</td>
+          <td><span class="badge">{{ p.get_stato_display }}</span></td>
+          <td>&euro; {{ p.totale|floatformat:2 }}</td>
+          <td>{{ p.creato_il|date:"d/m/Y" }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6" class="muted">Nessun preventivo trovato.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

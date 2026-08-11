@@ -1,0 +1,152 @@
+{% extends "core/base.html" %}
+{% block title %}{{ preventivo.numero }} – ERP Aziendale{% endblock %}
+{% block content %}
+  <h1>{{ preventivo.numero }} <span class="badge">{{ preventivo.get_stato_display }}</span></h1>
+  <p><a href="{% url 'preventivi:lista' %}">&larr; torna alla lista</a></p>
+
+  <div class="card" style="margin-bottom:1rem;">
+    <div class="field-grid" style="font-size:0.9rem;">
+      <div><span class="muted">Cliente</span><br>{{ preventivo.cliente|default:"—" }}</div>
+      <div><span class="muted">Azienda CRM</span><br>{% if preventivo.azienda %}<a href="{{ preventivo.azienda.get_absolute_url }}">{{ preventivo.azienda.ragione_sociale }}</a>{% else %}—{% endif %}</div>
+      <div><span class="muted">Opportunità collegata</span><br>{% if preventivo.opportunita %}<a href="{{ preventivo.opportunita.get_absolute_url }}">{{ preventivo.opportunita.get_fase_display }}</a>{% else %}—{% endif %}</div>
+      <div><span class="muted">Data documento</span><br>{{ preventivo.data_documento|default:"—" }}</div>
+      <div><span class="muted">Agente</span><br>{{ preventivo.agente|default:"—" }}</div>
+      <div><span class="muted">IVA</span><br>{{ preventivo.iva_percentuale }}%</div>
+    </div>
+
+    <form method="post" action="{% url 'preventivi:cambia_stato' preventivo.pk %}" style="margin-top:1rem;">
+      {% csrf_token %}
+      <select name="stato" onchange="this.form.submit()">
+        {% for valore, etichetta in preventivo.Stato.choices %}
+          <option value="{{ valore }}" {% if preventivo.stato == valore %}selected{% endif %}>{{ etichetta }}</option>
+        {% endfor %}
+      </select>
+    </form>
+
+    <div style="margin-top:1rem; display:flex; gap:0.6rem; flex-wrap:wrap;">
+      <a class="btn secondary small" href="{% url 'preventivi:modifica' preventivo.pk %}">✏️ Dati testata</a>
+      <a class="btn secondary small" href="{% url 'preventivi:nuova_revisione' preventivo.pk %}">🔁 Nuova revisione</a>
+      <a class="btn secondary small" href="{% url 'preventivi:stampa' preventivo.pk %}" target="_blank">📄 Stampa / PDF</a>
+      <a class="btn secondary small" href="{% url 'preventivi:export_csv' preventivo.pk %}">⬇ Esporta CSV</a>
+    </div>
+
+    {% if revisioni|length > 1 %}
+      <div style="margin-top:0.8rem; font-size:0.85rem;">
+        <span class="muted">Revisioni:</span>
+        {% for r in revisioni %}
+          {% if r.pk == preventivo.pk %}<b>rev.{{ r.versione }}</b>{% else %}<a href="{{ r.get_absolute_url }}">rev.{{ r.versione }}</a>{% endif %}
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="card" style="margin-bottom:1rem;">
+    <div class="muted" style="font-size:0.8rem; text-transform:uppercase; margin-bottom:0.5rem;">Righe del preventivo</div>
+    <table class="data">
+      <thead><tr><th>Voce</th><th>Unità</th><th>Q.tà</th><th>Compilato da</th><th>Prezzo finale</th><th>Margine</th><th></th></tr></thead>
+      <tbody>
+        {% for r in righe %}
+          <tr>
+            <td>{{ r.nome }}</td>
+            <td>{{ r.get_unita_display }}</td>
+            <td>{{ r.quantita }}</td>
+            <td>{{ r.compilatore }}</td>
+            <td>&euro; {{ r.prezzo_finale|floatformat:2 }}</td>
+            <td>
+              {% if r.margine_residuo_percentuale is not None %}
+                <span class="badge {% if r.margine_ok %}ok{% else %}ko{% endif %}">{{ r.margine_residuo_percentuale|floatformat:1 }}%</span>
+              {% else %}
+                <span class="badge">da listino</span>
+              {% endif %}
+            </td>
+            <td style="white-space:nowrap;">
+              <a href="{% url 'preventivi:riga_modifica' r.pk %}">modifica</a>
+              ·
+              <form method="post" action="{% url 'preventivi:riga_elimina' r.pk %}" style="display:inline;" onsubmit="return confirm('Eliminare questa voce?');">
+                {% csrf_token %}
+                <button type="submit" style="background:none;border:none;color:#b93a2e;cursor:pointer;padding:0;font-size:inherit;">elimina</button>
+              </form>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="7" class="muted">Nessuna voce salvata ancora in questo preventivo.</td></tr>
+        {% endfor %}
+        <tr style="font-weight:700;"><td colspan="4">TOTALE PREVENTIVO</td><td>&euro; {{ preventivo.totale|floatformat:2 }}</td><td colspan="2"></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card" style="margin-bottom:1rem;">
+    <div class="muted" style="font-size:0.8rem; text-transform:uppercase; margin-bottom:0.5rem;">Aggiungi da listino</div>
+    <form method="post" action="{% url 'preventivi:aggiungi_da_listino' preventivo.pk %}" style="display:flex; gap:0.6rem; flex-wrap:wrap; align-items:flex-end;">
+      {% csrf_token %}
+      <div>
+        <label>Articolo</label>
+        <select name="articolo" required style="min-width:280px;">
+          <option value="">— seleziona —</option>
+          {% for listino in listini %}
+            <optgroup label="{{ listino.nome }}{% if listino.azienda %} — {{ listino.azienda }}{% endif %}">
+              {% for a in listino.articoli.all %}
+                <option value="{{ a.pk }}">{{ a.codice }} — {{ a.descrizione }} ({{ a.prezzo }}/{{ a.get_unita_display }})</option>
+              {% endfor %}
+            </optgroup>
+          {% endfor %}
+        </select>
+      </div>
+      <div><label>Quantità</label><input type="number" name="quantita" value="1" step="0.001" min="0" style="width:100px;"></div>
+      <div><label>Compilato da</label><input type="text" name="compilatore" value="{{ request.user.get_username }}" style="width:150px;"></div>
+      <button class="btn small" type="submit">+ Aggiungi</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="muted" style="font-size:0.8rem; text-transform:uppercase; margin-bottom:0.5rem;">Aggiungi voce calcolata</div>
+
+    {% if catalogo %}
+      <div style="margin-bottom:1rem; display:flex; gap:0.6rem; align-items:center;">
+        <select id="catalogoSelect">
+          <option value="">— applica un template salvato —</option>
+          {% for t in catalogo %}
+            <option value="{{ t.pk }}">{{ t.nome }}</option>
+          {% endfor %}
+        </select>
+        <button type="button" class="btn secondary small" onclick="applicaTemplate()">Applica</button>
+      </div>
+      {{ catalogo_valori|json_script:"catalogo-data" }}
+    {% endif %}
+
+    <form method="post" action="{% url 'preventivi:riga_nuova' preventivo.pk %}" id="riga-form">
+      {% csrf_token %}
+      <div class="field-grid">
+        {{ form_riga.as_p }}
+      </div>
+      <div class="muted" style="font-size:0.8rem; margin:0.6rem 0;">
+        Costo, prezzo finale e margine vengono ricalcolati automaticamente dal server al salvataggio (formula: costi fissi = 38% delle lavorazioni; prezzo = costo / (1-margine target) / (1-buffer) / (1-provvigione), poi sconto).
+      </div>
+      <button class="btn" type="submit">➕ Aggiungi voce al preventivo</button>
+    </form>
+  </div>
+
+  <script>
+    function applicaTemplate() {
+      const sel = document.getElementById('catalogoSelect');
+      const dataEl = document.getElementById('catalogo-data');
+      if (!sel || !sel.value || !dataEl) return;
+      const catalogo = JSON.parse(dataEl.textContent);
+      const voce = catalogo[sel.value];
+      if (!voce) return;
+      const mappa = {
+        unita: 'id_unita', costo_materiale: 'id_costo_materiale', costo_lavorazione: 'id_costo_lavorazione',
+        costo_taglio_laser: 'id_costo_taglio_laser', costo_taglio_fresa: 'id_costo_taglio_fresa',
+        costo_ufficio_tecnico: 'id_costo_ufficio_tecnico', costo_attrezzaggio: 'id_costo_attrezzaggio',
+        costo_terzista: 'id_costo_terzista', agente: 'id_agente', provvigione_percentuale: 'id_provvigione_percentuale',
+      };
+      Object.keys(mappa).forEach((chiave) => {
+        const campo = document.getElementById(mappa[chiave]);
+        if (campo && voce[chiave] !== undefined && voce[chiave] !== null) campo.value = voce[chiave];
+      });
+      const nomeCampo = document.getElementById('id_nome');
+      if (nomeCampo && !nomeCampo.value) nomeCampo.value = voce.nome;
+    }
+  </script>
+{% endblock %}

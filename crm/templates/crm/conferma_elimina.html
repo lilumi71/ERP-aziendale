@@ -1,0 +1,15 @@
+{% extends "core/base.html" %}
+{% block title %}Conferma eliminazione – ERP Aziendale{% endblock %}
+{% block content %}
+  <h1>Confermi l'eliminazione?</h1>
+  <div class="card">
+    <p>Stai per eliminare {{ tipo }} <b>{{ oggetto }}</b>. L'operazione non è reversibile.</p>
+    <form method="post">
+      {% csrf_token %}
+      <div style="display:flex; gap:0.6rem;">
+        <button class="btn danger" type="submit">Elimina definitivamente</button>
+        <a class="btn secondary" href="javascript:history.back()">Annulla</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}

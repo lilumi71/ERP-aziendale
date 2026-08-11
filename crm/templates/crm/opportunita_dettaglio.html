@@ -1,0 +1,58 @@
+{% extends "core/base.html" %}
+{% block title %}{{ opportunita.azienda.ragione_sociale }} – ERP Aziendale{% endblock %}
+{% block content %}
+  <h1>{{ opportunita.azienda.ragione_sociale }} <span class="badge">{{ opportunita.get_fase_display }}</span></h1>
+  <p><a href="{% url 'crm:pipeline' %}">&larr; torna alla pipeline</a></p>
+
+  <div class="card" style="margin-bottom:1rem;">
+    <div class="field-grid" style="font-size:0.9rem;">
+      <div><span class="muted">Contatto</span><br>{{ opportunita.contatto.nome|default:"—" }}{% if opportunita.contatto.ruolo %} ({{ opportunita.contatto.ruolo }}){% endif %}</div>
+      <div><span class="muted">Commerciale</span><br>{{ opportunita.commerciale.get_username|default:"—" }}</div>
+      <div><span class="muted">Ricavo previsto</span><br>{% if opportunita.ricavo_previsto %}&euro; {{ opportunita.ricavo_previsto }}{% else %}—{% endif %}</div>
+      <div><span class="muted">Probabilità</span><br>{{ opportunita.probabilita|default:"—" }}{% if opportunita.probabilita %}%{% endif %}</div>
+      <div><span class="muted">Data chiusura prevista</span><br>{{ opportunita.data_chiusura_prevista|default:"—" }}</div>
+      <div><span class="muted">Prossima azione</span><br>{{ opportunita.data_prossima_azione|default:"—" }}{% if opportunita.scaduta %} <span class="badge ko">scaduta</span>{% endif %}</div>
+      <div><span class="muted">Fonte</span><br>{{ opportunita.fonte|default:"—" }}</div>
+      <div><span class="muted">Tag</span><br>{{ opportunita.tags|default:"—" }}</div>
+      {% if opportunita.fase == "perso" %}
+        <div><span class="muted">Motivo perdita</span><br>{{ opportunita.motivo_perso|default:"—" }}</div>
+      {% endif %}
+    </div>
+    {% if opportunita.note %}<p style="margin-top:0.8rem;"><span class="muted">Note</span><br>{{ opportunita.note|linebreaksbr }}</p>{% endif %}
+    <div style="display:flex; gap:0.6rem; margin-top:1rem;">
+      <a class="btn secondary small" href="{% url 'crm:opportunita_modifica' opportunita.pk %}">Modifica</a>
+      <a class="btn secondary small" href="{% url 'crm:azienda_dettaglio' opportunita.azienda.pk %}">Vedi azienda</a>
+      <a class="btn secondary small" href="{% url 'preventivi:nuovo' %}?opportunita={{ opportunita.pk }}&azienda={{ opportunita.azienda.pk }}">Nuovo preventivo collegato</a>
+      <a class="btn danger small" href="{% url 'crm:opportunita_elimina' opportunita.pk %}">Elimina</a>
+    </div>
+  </div>
+
+  {% if tranche %}
+    <div class="card" style="margin-bottom:1rem;">
+      <div class="muted" style="font-size:0.8rem; text-transform:uppercase; margin-bottom:0.5rem;">Piano di incasso previsto</div>
+      {% for t in tranche %}
+        <div>{{ t.data }} — &euro; {{ t.importo|floatformat:2 }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <div class="card">
+    <div class="muted" style="font-size:0.8rem; text-transform:uppercase; margin-bottom:0.5rem;">Attività registrate</div>
+    {% for a in attivita %}
+      <div style="border-bottom:1px solid var(--border); padding:0.5rem 0;">
+        <div style="font-size:0.8rem;"><b>{{ a.tipo }}</b> · {{ a.data }}{% if a.commerciale %} · {{ a.commerciale.get_username }}{% endif %}</div>
+        {% if a.descrizione %}<div style="font-size:0.85rem;">{{ a.descrizione }}</div>{% endif %}
+      </div>
+    {% empty %}
+      <p class="muted">Nessuna attività registrata finora.</p>
+    {% endfor %}
+
+    <form method="post" action="{% url 'crm:attivita_nuova' opportunita.pk %}" style="margin-top:1rem;">
+      {% csrf_token %}
+      <div class="field-grid">
+        {{ form_attivita.as_p }}
+      </div>
+      <button class="btn small" type="submit">+ Registra attività</button>
+    </form>
+  </div>
+{% endblock %}

@@ -1,0 +1,96 @@
+{% extends "core/base.html" %}
+{% block title %}Pipeline CRM – ERP Aziendale{% endblock %}
+{% block content %}
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <h1>Pipeline commerciale</h1>
+  {% include "crm/_subnav.html" with attivo="pipeline" %}
+
+  <div class="toolbar">
+    <form method="get" style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+      <input type="text" name="q" value="{{ termine }}" placeholder="Cerca azienda, contatto o tag...">
+      {% if is_direttore %}
+        <select name="commerciale" onchange="this.form.submit()">
+          <option value="">Tutti i commerciali</option>
+          {% for c in commerciali %}
+            <option value="{{ c.pk }}" {% if commerciale_filtro == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.get_username }}</option>
+          {% endfor %}
+        </select>
+      {% endif %}
+      <button class="btn secondary small" type="submit">Filtra</button>
+    </form>
+    <a class="btn" href="{% url 'crm:opportunita_nuova' %}" style="margin-left:auto;">+ Nuova opportunità</a>
+    <a class="btn secondary small" href="{% url 'crm:export_opportunita' %}">Esporta CSV</a>
+  </div>
+
+  <div class="stat-row">
+    <div class="card"><div class="k">Opportunità aperte</div><div class="v">{{ n_aperte }}</div></div>
+    <div class="card"><div class="k">Valore pipeline</div><div class="v">&euro; {{ valore_pipeline|floatformat:0 }}</div></div>
+    <div class="card"><div class="k">Valore ponderato</div><div class="v">&euro; {{ valore_ponderato|floatformat:0 }}</div></div>
+    <div class="card"><div class="k">Vinte</div><div class="v">{{ n_vinte }} · &euro; {{ valore_vinte|floatformat:0 }}</div></div>
+    <div class="card"><div class="k">Perse</div><div class="v">{{ n_perse }} · &euro; {{ valore_perse|floatformat:0 }}</div></div>
+  </div>
+
+  <div class="kanban" id="kanban">
+    {% for colonna in colonne %}
+      <div class="kanban-col">
+        <div class="kanban-col-head">
+          <span>{{ colonna.etichetta }} ({{ colonna.elementi|length }})</span>
+        </div>
+        <div class="kanban-col-body" data-fase="{{ colonna.valore }}">
+          {% for o in colonna.elementi %}
+            <div class="kanban-card" draggable="true" data-id="{{ o.pk }}">
+              <a href="{{ o.get_absolute_url }}">{{ o.azienda.ragione_sociale }}</a>
+              {% if o.contatto %}<div class="muted" style="font-size:0.78rem;">{{ o.contatto.nome }}</div>{% endif %}
+              {% if o.ricavo_previsto %}<div style="margin-top:4px;"><span class="badge">&euro; {{ o.ricavo_previsto|floatformat:0 }}{% if o.probabilita %} · {{ o.probabilita }}%{% endif %}</span></div>{% endif %}
+              {% if o.commerciale %}<div class="muted" style="font-size:0.75rem; margin-top:4px;">{{ o.commerciale.get_username }}</div>{% endif %}
+              {% if o.data_prossima_azione %}<div class="muted" style="font-size:0.75rem;">prossima azione: {{ o.data_prossima_azione }}</div>{% endif %}
+            </div>
+          {% empty %}
+            <div class="kanban-empty">Nessuna opportunità qui</div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <p class="muted" style="font-size:0.8rem;">Trascina una scheda in un'altra colonna per cambiarne la fase, oppure apri l'opportunità e usa il campo "Fase" nel form.</p>
+
+  <script>
+    (function () {
+      const csrfToken = document.querySelector('meta[name=csrf-token]').content;
+      let trascinata = null;
+
+      document.querySelectorAll('.kanban-card').forEach((card) => {
+        card.addEventListener('dragstart', () => { trascinata = card; });
+      });
+
+      document.querySelectorAll('.kanban-col-body').forEach((colonna) => {
+        colonna.addEventListener('dragover', (e) => { e.preventDefault(); colonna.classList.add('drag-over'); });
+        colonna.addEventListener('dragleave', () => colonna.classList.remove('drag-over'));
+        colonna.addEventListener('drop', async (e) => {
+          e.preventDefault();
+          colonna.classList.remove('drag-over');
+          if (!trascinata) return;
+          const nuovaFase = colonna.dataset.fase;
+          const id = trascinata.dataset.id;
+          let motivoPerso = '';
+          if (nuovaFase === 'perso') {
+            motivoPerso = prompt('Motivo della perdita (es. Prezzo, Tempistiche, Concorrenza, Budget insufficiente, Altro):', '') || '';
+          }
+          const body = new URLSearchParams({ fase: nuovaFase, motivo_perso: motivoPerso });
+          const resp = await fetch(`/crm/opportunita/${id}/fase/`, {
+            method: 'POST',
+            headers: { 'X-CSRFToken': csrfToken, 'Content-Type': 'application/x-www-form-urlencoded' },
+            body,
+          });
+          if (resp.ok) {
+            colonna.appendChild(trascinata);
+            location.reload();
+          } else {
+            alert('Non è stato possibile aggiornare la fase.');
+          }
+        });
+      });
+    })();
+  </script>
+{% endblock %}

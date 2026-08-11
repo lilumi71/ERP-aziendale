@@ -1,0 +1,49 @@
+{% extends "core/base.html" %}
+{% block title %}{{ listino.nome }} – ERP Aziendale{% endblock %}
+{% block content %}
+  <h1>{{ listino.nome }}</h1>
+  <p><a href="{% url 'preventivi:listini_lista' %}">&larr; torna ai listini</a> · <a href="{% url 'preventivi:listino_modifica' listino.pk %}">Modifica listino</a></p>
+
+  <div class="toolbar">
+    <form method="get" style="display:flex; gap:0.6rem;">
+      <input type="text" name="q" value="{{ termine }}" placeholder="Cerca per codice o descrizione...">
+      <button class="btn secondary small" type="submit">Cerca</button>
+    </form>
+  </div>
+
+  <table class="data" style="margin-bottom:1.5rem;">
+    <thead><tr><th>Codice</th><th>Descrizione</th><th>Unità</th><th>Prezzo</th><th>Sviluppo</th><th></th></tr></thead>
+    <tbody>
+      {% for a in articoli %}
+        <tr>
+          <td>{{ a.codice }}</td>
+          <td>{{ a.descrizione }}</td>
+          <td>{{ a.get_unita_display }}</td>
+          <td>&euro; {{ a.prezzo }}</td>
+          <td class="muted" style="font-size:0.8rem;">{{ a.sviluppo }}</td>
+          <td style="white-space:nowrap;">
+            <a href="{% url 'preventivi:articolo_modifica' a.pk %}">modifica</a>
+            ·
+            <form method="post" action="{% url 'preventivi:articolo_elimina' a.pk %}" style="display:inline;" onsubmit="return confirm('Eliminare questo articolo?');">
+              {% csrf_token %}
+              <button type="submit" style="background:none;border:none;color:#b93a2e;cursor:pointer;padding:0;font-size:inherit;">elimina</button>
+            </form>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6" class="muted">Nessun articolo trovato.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="card">
+    <div class="muted" style="font-size:0.8rem; text-transform:uppercase; margin-bottom:0.5rem;">+ Nuovo articolo</div>
+    <form method="post" action="{% url 'preventivi:articolo_nuovo' listino.pk %}">
+      {% csrf_token %}
+      <div class="field-grid">
+        {{ form.as_p }}
+      </div>
+      <button class="btn small" type="submit">Crea articolo</button>
+    </form>
+  </div>
+{% endblock %}

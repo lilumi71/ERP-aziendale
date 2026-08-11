@@ -1,0 +1,64 @@
+{% extends "core/base.html" %}
+{% block title %}Attività di oggi – ERP Aziendale{% endblock %}
+{% block content %}
+  <h1>Attività di oggi</h1>
+  {% include "crm/_subnav.html" with attivo="oggi" %}
+
+  <h3>&#9888; Azioni scadute ({{ scadute|length }})</h3>
+  {% if scadute %}
+    <table class="data" style="margin-bottom:1.5rem;">
+      <thead><tr><th>Azienda</th><th>Contatto</th><th>Fase</th><th>Ricavo previsto</th><th>Prossima azione</th></tr></thead>
+      <tbody>
+        {% for o in scadute %}
+          <tr>
+            <td><a href="{{ o.get_absolute_url }}">{{ o.azienda.ragione_sociale }}</a></td>
+            <td>{{ o.contatto.nome|default:"—" }}</td>
+            <td>{{ o.get_fase_display }}</td>
+            <td>{% if o.ricavo_previsto %}&euro; {{ o.ricavo_previsto }}{% else %}—{% endif %}</td>
+            <td>{{ o.data_prossima_azione }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="muted" style="margin-bottom:1.5rem;">Nessuna azione scaduta.</p>
+  {% endif %}
+
+  <h3>Da fare oggi ({{ oggi_list|length }})</h3>
+  {% if oggi_list %}
+    <table class="data" style="margin-bottom:1.5rem;">
+      <thead><tr><th>Azienda</th><th>Contatto</th><th>Fase</th><th>Ricavo previsto</th></tr></thead>
+      <tbody>
+        {% for o in oggi_list %}
+          <tr>
+            <td><a href="{{ o.get_absolute_url }}">{{ o.azienda.ragione_sociale }}</a></td>
+            <td>{{ o.contatto.nome|default:"—" }}</td>
+            <td>{{ o.get_fase_display }}</td>
+            <td>{% if o.ricavo_previsto %}&euro; {{ o.ricavo_previsto }}{% else %}—{% endif %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="muted" style="margin-bottom:1.5rem;">Niente in programma per oggi.</p>
+  {% endif %}
+
+  <h3>Ferme da più di 14 giorni ({{ ferme|length }})</h3>
+  {% if ferme %}
+    <table class="data">
+      <thead><tr><th>Azienda</th><th>Contatto</th><th>Fase</th><th>Ricavo previsto</th></tr></thead>
+      <tbody>
+        {% for o in ferme %}
+          <tr>
+            <td><a href="{{ o.get_absolute_url }}">{{ o.azienda.ragione_sociale }}</a></td>
+            <td>{{ o.contatto.nome|default:"—" }}</td>
+            <td>{{ o.get_fase_display }}</td>
+            <td>{% if o.ricavo_previsto %}&euro; {{ o.ricavo_previsto }}{% else %}—{% endif %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="muted">Nessuna opportunità dimenticata.</p>
+  {% endif %}
+{% endblock %}

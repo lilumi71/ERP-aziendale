@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Preventivo {{ preventivo.numero }}</title>
+<style>
+  body { margin: 0; padding: 24px; color: #000; font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 12px; background: #fff; }
+  .help-bar { background: #1c2530; color: #fff; padding: 10px 16px; font-family: sans-serif; font-size: 13px; text-align: center; margin: -24px -24px 20px; }
+  @media print { .help-bar { display: none; } }
+  .top { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; margin-bottom: 14px; }
+  .masthead { max-width: 55%; }
+  .masthead .logo-name { font-weight: 800; font-size: 22px; letter-spacing: 0.03em; margin: 0 0 4px; }
+  .masthead .logo-info { font-size: 10.5px; color: #333; line-height: 1.5; }
+  .dest-box { border: 1px solid #000; padding: 8px 10px; font-size: 11px; line-height: 1.6; min-width: 280px; max-width: 340px; }
+  .dest-box .lbl { font-size: 10px; margin-top: 6px; display: block; }
+  .dest-box .lbl:first-child { margin-top: 0; }
+  .dest-box b { display: block; }
+  .infogrid { width: 100%; border-collapse: collapse; margin-bottom: 10px; font-size: 11px; }
+  .infogrid td { border: 1px solid #000; padding: 4px 6px; vertical-align: top; }
+  .infogrid .lbl { font-size: 9px; color: #333; display: block; }
+  .infogrid .val { font-weight: 600; }
+  .fornitura-label { font-weight: 700; font-size: 12px; margin: 10px 0 4px; }
+  .items { width: 100%; border-collapse: collapse; margin-bottom: 0; font-size: 10.5px; }
+  .items th, .items td { border: 1px solid #000; padding: 5px 6px; text-align: left; vertical-align: top; }
+  .items th { font-size: 9.5px; text-transform: uppercase; background: #f2f2f2; }
+  .items td.num, .items th.num { text-align: right; }
+  .footer-table { width: 100%; border-collapse: collapse; margin-top: 0; }
+  .footer-table td { border: 1px solid #000; padding: 8px 10px; font-size: 11px; vertical-align: top; }
+  .tot-label { font-weight: 700; }
+  .tot-value { font-weight: 800; font-size: 16px; text-align: right; }
+  .closing { font-size: 10.5px; margin-top: 14px; line-height: 1.6; }
+  .closing .firma { margin-top: 18px; text-align: right; }
+</style>
+</head>
+<body>
+  <div class="help-bar">Usa Ctrl+P (o Cmd+P su Mac) per stampare o salvare come PDF da questa scheda.</div>
+
+  <div class="top">
+    <div class="masthead">
+      <p class="logo-name">GIROMARI</p>
+      <div class="logo-info">
+        GIROMARI Srl<br>
+        Via Davide Albertario, 27 - 61032 Fano (PU)<br>
+        T. +39 0721 805 977 - commerciale@giromari.it<br>
+        www.giromari.it — P.IVA 02063150417 - REA PU 151275 - Cap. Soc. €100.000 i.v.
+      </div>
+    </div>
+    <div class="dest-box">
+      <span class="lbl">Spett.le</span>
+      <b>{{ preventivo.cliente|default:"—" }}</b>
+      <span>{{ preventivo.indirizzo_cliente|default:"—"|linebreaksbr }}</span>
+      {% if preventivo.indirizzo_destinazione %}
+        <span class="lbl">Destinazione corrispondenza</span>
+        <span>{{ preventivo.indirizzo_destinazione|linebreaksbr }}</span>
+      {% endif %}
+    </div>
+  </div>
+
+  <table class="infogrid">
+    <tr>
+      <td><span class="lbl">Cliente</span><span class="val">{{ preventivo.codice_cliente|default:"—" }}</span></td>
+      <td><span class="lbl">Partita IVA</span><span class="val">{{ preventivo.partita_iva|default:"—" }}</span></td>
+      <td><span class="lbl">Codice Fiscale</span><span class="val">{{ preventivo.codice_fiscale|default:"—" }}</span></td>
+      <td><span class="lbl">Agente</span><span class="val">{{ preventivo.agente|default:"—" }}</span></td>
+      <td><span class="lbl">Valuta</span><span class="val">EURO</span></td>
+      <td><span class="lbl">N. Prev.</span><span class="val">{{ preventivo.numero }}</span></td>
+      <td><span class="lbl">Data Prev.</span><span class="val">{{ preventivo.data_documento|date:"d/m/Y"|default:"—" }}</span></td>
+    </tr>
+    <tr>
+      <td colspan="3"><span class="lbl">Banca di appoggio</span><span class="val">{{ preventivo.banca|default:"—" }}</span></td>
+      <td colspan="4"><span class="lbl">Descrizione pagamento</span><span class="val">{{ preventivo.pagamento|default:"—" }}</span></td>
+    </tr>
+    <tr>
+      <td colspan="2"><span class="lbl">Tempi di consegna</span><span class="val">{{ preventivo.tempi_consegna|default:"—" }}</span></td>
+      <td colspan="2"><span class="lbl">Trasporto a cura di</span><span class="val">{{ preventivo.trasporto|default:"—" }}</span></td>
+      <td colspan="3"><span class="lbl">Tipo documento</span><span class="val">PREVENTIVO</span></td>
+    </tr>
+  </table>
+
+  <p class="fornitura-label">FORNITURA</p>
+  <table class="items">
+    <thead><tr>
+      <th>Cod. art.</th><th>Descrizione</th><th>U.M.</th><th class="num">Q.tà</th>
+      <th class="num">Prezzo Un.</th><th class="num">Sc. %</th><th class="num">Imp. Netto Un</th><th class="num">Imp. Netto Tot</th><th class="num">IVA</th>
+    </tr></thead>
+    <tbody>
+      {% for r in righe %}
+        <tr>
+          <td>{{ r.riga.articolo_listino.codice|default:"" }}</td>
+          <td>{{ r.riga.nome }}</td>
+          <td>{{ r.unita_abbrev }}</td>
+          <td class="num">{{ r.riga.quantita }}</td>
+          <td class="num">&euro; {{ r.prezzo_un|floatformat:2 }}</td>
+          <td class="num">{{ r.riga.sconto_percentuale|default_if_none:0|floatformat:1 }}</td>
+          <td class="num">&euro; {{ r.imp_netto_un|floatformat:2 }}</td>
+          <td class="num">&euro; {{ r.riga.prezzo_finale|floatformat:2 }}</td>
+          <td class="num">{{ preventivo.iva_percentuale|floatformat:0 }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <table class="footer-table">
+    <tr>
+      <td style="width:60%;"><span class="lbl">NOTE</span><span>{{ preventivo.note|default:"—" }}</span></td>
+      <td style="width:40%;">
+        <div class="tot-label">Totale Preventivo</div>
+        <div class="tot-value">&euro; {{ totale|floatformat:2 }}</div>
+        <div style="text-align:right; font-size:10px;">+ I.V.A.</div>
+      </td>
+    </tr>
+  </table>
+  <div class="closing">
+    Validità offerta: 30 gg dalla data di emissione.<br>
+    Nell'attesa di un Vostro cortese riscontro, vogliate nel frattempo gradire i nostri
+    <div class="firma">Distinti Saluti<br><b>Giromari Srl</b></div>
+  </div>
+</body>
+</html>

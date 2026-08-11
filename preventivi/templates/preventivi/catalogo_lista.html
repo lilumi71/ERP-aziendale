@@ -1,0 +1,38 @@
+{% extends "core/base.html" %}
+{% block title %}Catalogo voci ricorrenti – ERP Aziendale{% endblock %}
+{% block content %}
+  <h1>Catalogo voci ricorrenti</h1>
+  {% include "preventivi/_subnav.html" with attivo="catalogo" %}
+
+  <table class="data" style="margin-bottom:1.5rem;">
+    <thead><tr><th>Nome</th><th>Unità</th><th>Agente</th><th></th></tr></thead>
+    <tbody>
+      {% for t in catalogo %}
+        <tr>
+          <td>{{ t.nome }}</td>
+          <td>{{ t.get_unita_display }}</td>
+          <td>{{ t.agente|default:"—" }}</td>
+          <td>
+            <form method="post" action="{% url 'preventivi:catalogo_elimina' t.pk %}" style="display:inline;" onsubmit="return confirm('Eliminare questo template?');">
+              {% csrf_token %}
+              <button type="submit" style="background:none;border:none;color:#b93a2e;cursor:pointer;padding:0;font-size:inherit;">elimina</button>
+            </form>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4" class="muted">Nessun template salvato ancora.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="card">
+    <div class="muted" style="font-size:0.8rem; text-transform:uppercase; margin-bottom:0.5rem;">+ Nuovo template</div>
+    <form method="post" action="{% url 'preventivi:catalogo_nuovo' %}">
+      {% csrf_token %}
+      <div class="field-grid">
+        {{ form.as_p }}
+      </div>
+      <button class="btn small" type="submit">💾 Salva come template</button>
+    </form>
+  </div>
+{% endblock %}

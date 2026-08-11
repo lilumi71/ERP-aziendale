@@ -1,0 +1,21 @@
+{% extends "core/base.html" %}
+{% block title %}{% if nuova %}Nuova opportunità{% else %}Modifica opportunità{% endif %} – ERP Aziendale{% endblock %}
+{% block content %}
+  <h1>{% if nuova %}Nuova opportunità{% else %}Modifica opportunità — {{ opportunita.azienda.ragione_sociale }}{% endif %}</h1>
+  <div class="card">
+    <form method="post">
+      {% csrf_token %}
+      <div class="field-grid">
+        {{ form.as_p }}
+      </div>
+      <div style="display:flex; gap:0.6rem; margin-top:1rem;">
+        <button class="btn" type="submit">{% if nuova %}Crea opportunità{% else %}Salva{% endif %}</button>
+        {% if nuova %}
+          <a class="btn secondary" href="{% url 'crm:pipeline' %}">Annulla</a>
+        {% else %}
+          <a class="btn secondary" href="{{ opportunita.get_absolute_url }}">Annulla</a>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+{% endblock %}

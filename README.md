@@ -14,12 +14,34 @@ Impalcatura iniziale funzionante:
   (`/admin/`).
 - Dashboard (`/`) con indicatori di sintesi.
 - Modulo **Anagrafiche** (clienti/fornitori) e **Prodotti/Magazzino** (base).
+- Modulo **CRM** (`/crm/`): pipeline commerciale a kanban (Lead → Prospect →
+  Trattativa → Cliente/Perso), anagrafica Aziende (con verifica formale
+  della Partita IVA) e Contatti, registro Attività, dashboard Direzione
+  (solo per il gruppo "Direttore"), vista "Attività di oggi" e Flusso di
+  Cassa (contrattuale e a tranche di incasso reale).
+- Modulo **Preventivatore** (`/preventivi/`): Listini Prezzi multipli,
+  preventivi con revisioni, righe calcolate automaticamente (costo →
+  margine target/buffer/provvigione/sconto → prezzo finale), catalogo di
+  voci ricorrenti, vista di stampa per il PDF cliente ed export CSV.
 - Endpoint di health-check (`/healthz`) per reverse proxy/orchestratori.
 - Configurazione 100% via variabili d'ambiente (nessun segreto nel codice).
 - Docker + Docker Compose (app + PostgreSQL) pronti per deploy.
 
 Da qui si possono aggiungere in modo incrementale altri moduli ERP (ordini,
 fatturazione, contabilità, ecc.) come nuove app Django.
+
+### Modulo CRM — ruoli
+
+Le opportunità sono assegnate a utenti Django reali. Chi appartiene al
+gruppo **"Direttore"** (o è superuser) vede l'intera pipeline e la
+dashboard Direzione; tutti gli altri vedono solo le opportunità a loro
+assegnate. Per creare il gruppo:
+
+```bash
+python manage.py seed_direttore
+```
+
+Poi aggiungi gli utenti direttori al gruppo da `/admin/auth/user/`.
 
 ## Stack tecnico
 
@@ -101,7 +123,9 @@ Stessa immagine Docker, in più serve TLS pubblico e un dominio:
 ```
 erp/            # configurazione Django (settings, urls, wsgi/asgi)
 core/           # app: anagrafiche, prodotti, dashboard
-templates/      # template HTML (base, dashboard, login)
+crm/            # app: pipeline, aziende, contatti, attività, direzione, cassa
+preventivi/     # app: preventivatore (listini, preventivi, righe, catalogo)
+templates/      # template HTML condivisi (base, dashboard, login)
 Dockerfile
 docker-compose.yml
 entrypoint.sh   # migrazioni + collectstatic + avvio gunicorn
@@ -115,3 +139,19 @@ entrypoint.sh   # migrazioni + collectstatic + avvio gunicorn
 - Permessi/ruoli per reparto (Django groups + permessi sui modelli).
 - Backup automatico programmato del database.
 - CI (lint + test) prima del deploy.
+
+### Non ancora portati nel modulo CRM/Preventivatore
+
+Il modulo è stato progettato a partire da un prototipo più ampio; le
+seguenti funzionalità di quel prototipo **non** sono ancora state portate
+in Django e restano lavoro futuro:
+
+- **Configuratore di nesting** (ottimizzazione del taglio su lastra/barra/
+  rotolo, calcolo tempi di taglio/lavorazione).
+- **Interpretazione di testo libero via AI** per la compilazione rapida dei
+  lead e la riscrittura delle note delle attività (nel prototipo originale
+  chiamava direttamente `api.anthropic.com` dal browser — da riprogettare
+  come chiamata server-side con chiave API in `.env`, mai esposta al client).
+- **Wizard di import CSV/PDF con mappatura colonne** per la migrazione
+  massiva da altri CRM (es. Tustena/Atoka) o il reimport di preventivi da
+  PDF già generati.
