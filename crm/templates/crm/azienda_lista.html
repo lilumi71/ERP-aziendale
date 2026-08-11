@@ -1,0 +1,50 @@
+{% extends "core/base.html" %}
+{% block title %}Anagrafica Aziende – ERP Aziendale{% endblock %}
+{% block content %}
+  <h1>Anagrafica Aziende</h1>
+  {% include "crm/_subnav.html" with attivo="aziende" %}
+
+  <div class="toolbar">
+    <form method="get" style="display:flex; gap:0.6rem;">
+      <input type="text" name="q" value="{{ termine }}" placeholder="Cerca ragione sociale o P.IVA...">
+      <button class="btn secondary small" type="submit">Cerca</button>
+    </form>
+    <span class="muted" style="margin-left:auto;">{{ paginator.count }} aziende censite</span>
+    <a class="btn" href="{% url 'crm:azienda_nuova' %}">+ Nuova azienda</a>
+    <a class="btn secondary small" href="{% url 'crm:export_aziende' %}">Esporta CSV</a>
+  </div>
+
+  <table class="data">
+    <thead><tr><th>Ragione sociale</th><th>P.IVA</th><th>Stato P.IVA</th><th>Settore</th><th>Provincia</th><th>Opportunità</th></tr></thead>
+    <tbody>
+      {% for a in aziende %}
+        <tr>
+          <td><a href="{{ a.get_absolute_url }}">{{ a.ragione_sociale }}</a></td>
+          <td>{{ a.piva|default:"—" }}</td>
+          <td>
+            {% if a.piva_stato == "valida" or a.piva_stato == "verificata_manuale" %}
+              <span class="badge ok">{{ a.get_piva_stato_display }}</span>
+            {% elif a.piva_stato == "non_valida" %}
+              <span class="badge ko">{{ a.get_piva_stato_display }}</span>
+            {% else %}
+              <span class="badge">{{ a.get_piva_stato_display }}</span>
+            {% endif %}
+          </td>
+          <td>{{ a.settore|default:"—" }}</td>
+          <td>{{ a.provincia|default:"—" }}</td>
+          <td>{{ a.opportunita.count }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6" class="muted">Nessuna azienda trovata.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% if is_paginated %}
+    <p style="margin-top:0.8rem;">
+      {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}&q={{ termine }}">&laquo; precedente</a>{% endif %}
+      &nbsp;pagina {{ page_obj.number }} di {{ page_obj.paginator.num_pages }}&nbsp;
+      {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}&q={{ termine }}">successiva &raquo;</a>{% endif %}
+    </p>
+  {% endif %}
+{% endblock %}

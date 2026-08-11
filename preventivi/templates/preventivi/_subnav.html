@@ -1,0 +1,5 @@
+<div class="subnav">
+  <a href="{% url 'preventivi:lista' %}" class="{% if attivo == 'preventivi' %}active{% endif %}">Preventivi</a>
+  <a href="{% url 'preventivi:listini_lista' %}" class="{% if attivo == 'listini' %}active{% endif %}">Listino Prezzi</a>
+  <a href="{% url 'preventivi:catalogo_lista' %}" class="{% if attivo == 'catalogo' %}active{% endif %}">Catalogo voci</a>
+</div>

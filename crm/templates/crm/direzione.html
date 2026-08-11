@@ -1,0 +1,34 @@
+{% extends "core/base.html" %}
+{% block title %}Direzione – ERP Aziendale{% endblock %}
+{% block content %}
+  <h1>Direzione</h1>
+  {% include "crm/_subnav.html" with attivo="direzione" %}
+
+  <table class="data">
+    <thead><tr>
+      <th>Commerciale</th><th>Opportunità aperte</th><th>Valore pipeline</th><th>Valore ponderato</th>
+      <th>Vinte</th><th>Perse</th><th>Tasso vittoria</th><th>Scadute</th><th>Ferme &gt;14gg</th><th>Attività (30gg)</th>
+    </tr></thead>
+    <tbody>
+      {% for r in righe %}
+        <tr>
+          <td>{{ r.utente.get_username }}</td>
+          <td>{{ r.n_aperte }}</td>
+          <td>&euro; {{ r.valore_pipeline|floatformat:0 }}</td>
+          <td>&euro; {{ r.valore_ponderato|floatformat:0 }}</td>
+          <td>{{ r.vinte }}</td>
+          <td>{{ r.perse }}</td>
+          <td>{% if r.win_rate is not None %}{{ r.win_rate }}%{% else %}—{% endif %}</td>
+          <td>{% if r.scadute %}<span class="badge ko">{{ r.scadute }}</span>{% else %}0{% endif %}</td>
+          <td>{% if r.ferme %}<span class="badge ko">{{ r.ferme }}</span>{% else %}0{% endif %}</td>
+          <td>{{ r.attivita_recenti }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="10" class="muted">Nessuna opportunità assegnata ancora.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if non_assegnate %}
+    <p class="muted" style="margin-top:0.6rem;">{{ non_assegnate }} opportunità senza commerciale assegnato — non compaiono in nessuna riga sopra.</p>
+  {% endif %}
+{% endblock %}

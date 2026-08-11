@@ -12,5 +12,7 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("accounts/", include("django.contrib.auth.urls")),
     path("healthz", healthz, name="healthz"),
+    path("crm/", include("crm.urls")),
+    path("preventivi/", include("preventivi.urls")),
     path("", include("core.urls")),
 ]

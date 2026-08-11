@@ -38,13 +38,60 @@
       font-size: 0.9rem;
     }
     header nav a:hover { color: var(--accent); }
-    main { padding: 1.5rem; max-width: 1000px; margin: 0 auto; }
+    main { padding: 1.5rem; max-width: 1100px; margin: 0 auto; }
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 1rem 1.25rem;
     }
+
+    /* Utility styles condivisi dai moduli CRM/Preventivatore */
+    .subnav { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    .subnav a { color: var(--muted); text-decoration: none; font-size: 0.9rem; padding-bottom: 2px; }
+    .subnav a.active, .subnav a:hover { color: var(--accent); border-bottom: 2px solid var(--accent); }
+    .toolbar { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center; margin-bottom: 1rem; }
+    .toolbar input[type="text"], .toolbar select { padding: 0.4rem 0.6rem; border: 1px solid var(--border); border-radius: 6px; }
+    .btn {
+      display: inline-block; background: var(--accent); color: #fff; border: 0; border-radius: 6px;
+      padding: 0.5rem 1rem; cursor: pointer; text-decoration: none; font-size: 0.9rem;
+    }
+    .btn.secondary { background: transparent; color: var(--text); border: 1px solid var(--border); }
+    .btn.danger { background: #c0392b; }
+    .btn.small { padding: 0.3rem 0.7rem; font-size: 0.8rem; }
+    table.data { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+    table.data th, table.data td { padding: 0.5rem 0.7rem; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.88rem; }
+    table.data th { background: var(--bg); color: var(--muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; }
+    table.data tr:last-child td { border-bottom: none; }
+    table.data a { color: var(--accent); text-decoration: none; }
+    .badge { display: inline-block; font-size: 0.72rem; padding: 2px 8px; border-radius: 9px; background: var(--bg); border: 1px solid var(--border); color: var(--muted); }
+    .badge.ok { background: #e6f4ea; color: #1e7e34; border-color: #b7dfc3; }
+    .badge.ko { background: #fbe7e5; color: #b93a2e; border-color: #f0c2bd; }
+    .stat-row { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    .stat-row .card { flex: 1; min-width: 150px; }
+    .stat-row .k { font-size: 0.78rem; color: var(--muted); }
+    .stat-row .v { font-size: 1.4rem; font-weight: 700; }
+    .kanban { display: flex; gap: 0.8rem; overflow-x: auto; padding-bottom: 1rem; }
+    .kanban-col { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; min-width: 250px; max-width: 270px; flex: 1; }
+    .kanban-col-head { padding: 0.6rem 0.8rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 600; }
+    .kanban-col-body { padding: 0.6rem; min-height: 60px; display: flex; flex-direction: column; gap: 0.6rem; }
+    .kanban-card { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 0.6rem 0.7rem; font-size: 0.85rem; cursor: grab; }
+    .kanban-card.drag-over { border-color: var(--accent); }
+    .kanban-card a { color: var(--text); text-decoration: none; font-weight: 600; }
+    .kanban-empty { font-size: 0.78rem; color: var(--muted); padding: 0.5rem; text-align: center; }
+    form p { margin: 0.6rem 0; }
+    form label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 2px; }
+    form input, form select, form textarea {
+      width: 100%; padding: 0.45rem 0.6rem; border: 1px solid var(--border); border-radius: 6px;
+      font-family: inherit; font-size: 0.9rem; box-sizing: border-box;
+    }
+    .field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0 1rem; }
+    .messages { list-style: none; padding: 0; margin: 0 0 1rem; }
+    .messages li { padding: 0.5rem 0.8rem; border-radius: 6px; margin-bottom: 0.4rem; font-size: 0.88rem; }
+    .messages li.success { background: #e6f4ea; color: #1e7e34; }
+    .messages li.error { background: #fbe7e5; color: #b93a2e; }
+    .messages li.info, .messages li.warning { background: #fff6e0; color: #8a6100; }
+    .muted { color: var(--muted); }
   </style>
 </head>
 <body>
@@ -53,6 +100,8 @@
     <nav>
       {% if user.is_authenticated %}
         <a href="{% url 'dashboard' %}">Dashboard</a>
+        <a href="{% url 'crm:pipeline' %}">CRM</a>
+        <a href="{% url 'preventivi:lista' %}">Preventivatore</a>
         <a href="{% url 'admin:index' %}">Gestione dati</a>
         <a href="{% url 'logout' %}">Esci ({{ user }})</a>
       {% else %}
@@ -61,6 +110,13 @@
     </nav>
   </header>
   <main>
+    {% if messages %}
+      <ul class="messages">
+        {% for message in messages %}
+          <li class="{{ message.tags }}">{{ message }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
     {% block content %}{% endblock %}
   </main>
 </body>

@@ -1,0 +1,41 @@
+{% extends "core/base.html" %}
+{% block title %}Anagrafica Contatti – ERP Aziendale{% endblock %}
+{% block content %}
+  <h1>Anagrafica Contatti</h1>
+  {% include "crm/_subnav.html" with attivo="contatti" %}
+
+  <div class="toolbar">
+    <form method="get" style="display:flex; gap:0.6rem;">
+      <input type="text" name="q" value="{{ termine }}" placeholder="Cerca nome o azienda...">
+      <button class="btn secondary small" type="submit">Cerca</button>
+    </form>
+    <span class="muted" style="margin-left:auto;">{{ paginator.count }} contatti censiti</span>
+    <a class="btn" href="{% url 'crm:contatto_nuovo' %}">+ Nuovo contatto</a>
+  </div>
+
+  <table class="data">
+    <thead><tr><th>Nome</th><th>Ruolo</th><th>Azienda</th><th>Telefono</th><th>Email</th><th></th></tr></thead>
+    <tbody>
+      {% for c in contatti %}
+        <tr>
+          <td>{{ c.nome }}</td>
+          <td>{{ c.ruolo|default:"—" }}</td>
+          <td>{% if c.azienda %}<a href="{{ c.azienda.get_absolute_url }}">{{ c.azienda.ragione_sociale }}</a>{% else %}—{% endif %}</td>
+          <td>{{ c.telefono|default:"—" }}</td>
+          <td>{{ c.email|default:"—" }}</td>
+          <td><a href="{% url 'crm:contatto_modifica' c.pk %}">Modifica</a></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6" class="muted">Nessun contatto trovato.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% if is_paginated %}
+    <p style="margin-top:0.8rem;">
+      {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}&q={{ termine }}">&laquo; precedente</a>{% endif %}
+      &nbsp;pagina {{ page_obj.number }} di {{ page_obj.paginator.num_pages }}&nbsp;
+      {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}&q={{ termine }}">successiva &raquo;</a>{% endif %}
+    </p>
+  {% endif %}
+{% endblock %}

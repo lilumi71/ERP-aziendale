@@ -1,0 +1,21 @@
+{% extends "core/base.html" %}
+{% block title %}{% if nuovo %}Nuovo preventivo{% else %}Modifica preventivo{% endif %} – ERP Aziendale{% endblock %}
+{% block content %}
+  <h1>{% if nuovo %}Nuovo preventivo{% else %}Modifica preventivo — {{ preventivo.numero }}{% endif %}</h1>
+  <div class="card">
+    <form method="post">
+      {% csrf_token %}
+      <div class="field-grid">
+        {{ form.as_p }}
+      </div>
+      <div style="display:flex; gap:0.6rem; margin-top:1rem;">
+        <button class="btn" type="submit">{% if nuovo %}Crea{% else %}Salva{% endif %}</button>
+        {% if nuovo %}
+          <a class="btn secondary" href="{% url 'preventivi:lista' %}">Annulla</a>
+        {% else %}
+          <a class="btn secondary" href="{{ preventivo.get_absolute_url }}">Annulla</a>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+{% endblock %}

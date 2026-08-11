@@ -1,0 +1,30 @@
+{% extends "core/base.html" %}
+{% block title %}Listino Prezzi – ERP Aziendale{% endblock %}
+{% block content %}
+  <h1>Listino Prezzi</h1>
+  {% include "preventivi/_subnav.html" with attivo="listini" %}
+
+  <div class="toolbar">
+    <form method="get" style="display:flex; gap:0.6rem;">
+      <input type="text" name="q" value="{{ termine }}" placeholder="Cerca nome o azienda...">
+      <button class="btn secondary small" type="submit">Cerca</button>
+    </form>
+    <a class="btn" href="{% url 'preventivi:listino_nuovo' %}" style="margin-left:auto;">+ Nuovo listino</a>
+  </div>
+
+  <table class="data">
+    <thead><tr><th>Nome</th><th>Azienda</th><th>Codice prefisso</th><th>Articoli</th></tr></thead>
+    <tbody>
+      {% for l in listini %}
+        <tr>
+          <td><a href="{{ l.get_absolute_url }}">{{ l.nome }}</a></td>
+          <td>{{ l.azienda|default:"—" }}</td>
+          <td>{{ l.codice_prefisso|default:"—" }}</td>
+          <td>{{ l.articoli.count }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4" class="muted">Nessun listino ancora — creane uno.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

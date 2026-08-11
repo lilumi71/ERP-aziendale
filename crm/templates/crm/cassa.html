@@ -1,0 +1,38 @@
+{% extends "core/base.html" %}
+{% block title %}Flusso di Cassa – ERP Aziendale{% endblock %}
+{% block content %}
+  <h1>Flusso di Cassa</h1>
+  {% include "crm/_subnav.html" with attivo="cassa" %}
+
+  <p class="muted" style="font-size:0.85rem;">Vista contrattuale — quando prevedi di <b>chiudere</b> l'opportunità.</p>
+  <table class="data" style="margin-bottom:1.5rem;">
+    <thead><tr><th>Mese di chiusura prevista</th><th>N. opportunità</th><th>Valore previsto</th><th>Valore ponderato</th></tr></thead>
+    <tbody>
+      {% for r in righe_contrattuali %}
+        <tr>
+          <td><b>{{ r.mese }}</b></td>
+          <td>{{ r.n }}</td>
+          <td>&euro; {{ r.valore|floatformat:0 }}</td>
+          <td>&euro; {{ r.ponderato|floatformat:0 }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4" class="muted">Nessuna opportunità aperta in pipeline.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <p class="muted" style="font-size:0.85rem;">Vista incassi reali — quando i soldi <b>entrano davvero in cassa</b>, in base al piano di incasso a tranche di ciascuna opportunità.</p>
+  <table class="data">
+    <thead><tr><th>Mese di incasso reale</th><th>Importo atteso in cassa</th></tr></thead>
+    <tbody>
+      {% for r in righe_incassi %}
+        <tr><td><b>{{ r.mese }}</b></td><td>&euro; {{ r.importo|floatformat:2 }}</td></tr>
+      {% empty %}
+        <tr><td colspan="2" class="muted">Nessun incasso previsto calcolabile.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if senza_piano %}
+    <p class="muted" style="margin-top:0.6rem;">{{ senza_piano }} opportunità con ricavo previsto ma senza data di chiusura non sono incluse: impossibile calcolare quando incasserai.</p>
+  {% endif %}
+{% endblock %}

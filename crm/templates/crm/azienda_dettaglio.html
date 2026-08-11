@@ -1,0 +1,70 @@
+{% extends "core/base.html" %}
+{% block title %}{{ azienda.ragione_sociale }} – ERP Aziendale{% endblock %}
+{% block content %}
+  <h1>{{ azienda.ragione_sociale }}</h1>
+  <p><a href="{% url 'crm:aziende_lista' %}">&larr; torna alla lista</a></p>
+
+  <div class="card" style="margin-bottom:1rem;">
+    <div class="field-grid" style="font-size:0.9rem;">
+      <div><span class="muted">Partita IVA</span><br>{{ azienda.piva|default:"—" }}</div>
+      <div><span class="muted">Settore</span><br>{{ azienda.settore|default:"—" }}</div>
+      <div><span class="muted">Provincia</span><br>{{ azienda.provincia|default:"—" }}</div>
+      <div><span class="muted">Telefono</span><br>{{ azienda.telefono|default:"—" }}</div>
+      <div><span class="muted">Email</span><br>{{ azienda.email|default:"—" }}</div>
+      <div><span class="muted">LinkedIn</span><br>{{ azienda.linkedin|default:"—" }}</div>
+    </div>
+    {% if azienda.note %}<p style="margin-top:0.8rem;"><span class="muted">Note</span><br>{{ azienda.note|linebreaksbr }}</p>{% endif %}
+
+    <div style="margin-top:1rem; padding-top:0.8rem; border-top:1px solid var(--border);">
+      {% if azienda.piva_stato == "valida" or azienda.piva_stato == "verificata_manuale" %}
+        <span class="badge ok">{{ azienda.get_piva_stato_display }}</span>
+      {% elif azienda.piva_stato == "non_valida" %}
+        <span class="badge ko">{{ azienda.get_piva_stato_display }}</span>
+      {% else %}
+        <span class="badge">{{ azienda.get_piva_stato_display }}</span>
+      {% endif %}
+      {% if azienda.piva_verificata_il %}<span class="muted" style="font-size:0.8rem;"> il {{ azienda.piva_verificata_il }}</span>{% endif %}
+      <form method="post" action="{% url 'crm:azienda_verifica_piva' azienda.pk %}" style="display:inline;">
+        {% csrf_token %}
+        <button class="btn secondary small" type="submit" name="azione" value="formale">Verifica formale</button>
+        <button class="btn secondary small" type="submit" name="azione" value="manuale">Segna verificata manualmente</button>
+      </form>
+      <a class="btn secondary small" href="https://ec.europa.eu/taxation_customs/vies/#/vat-validation" target="_blank" rel="noopener">Apri VIES</a>
+    </div>
+
+    <div style="margin-top:1rem;">
+      <a class="btn secondary small" href="{% url 'crm:azienda_modifica' azienda.pk %}">Modifica</a>
+      <a class="btn secondary small" href="{% url 'crm:opportunita_nuova' %}?azienda={{ azienda.pk }}">+ Nuova opportunità</a>
+      <a class="btn danger small" href="{% url 'crm:azienda_elimina' azienda.pk %}">Elimina</a>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:1rem;">
+    <div class="muted" style="font-size:0.8rem; text-transform:uppercase; margin-bottom:0.5rem;">Contatti ({{ contatti|length }})</div>
+    {% for c in contatti %}
+      <div style="padding:0.3rem 0;"><a href="{% url 'crm:contatto_modifica' c.pk %}">{{ c.nome }}</a>{% if c.ruolo %} — {{ c.ruolo }}{% endif %}</div>
+    {% empty %}
+      <p class="muted">Nessun contatto collegato.</p>
+    {% endfor %}
+  </div>
+
+  <div class="card" style="margin-bottom:1rem;">
+    <div class="muted" style="font-size:0.8rem; text-transform:uppercase; margin-bottom:0.5rem;">Opportunità ({{ opportunita|length }})</div>
+    {% for o in opportunita %}
+      <div style="padding:0.3rem 0;"><a href="{{ o.get_absolute_url }}">{{ o.get_fase_display }}</a>{% if o.ricavo_previsto %} — &euro; {{ o.ricavo_previsto }}{% endif %}{% if o.commerciale %} — {{ o.commerciale.get_username }}{% endif %}</div>
+    {% empty %}
+      <p class="muted">Nessuna opportunità collegata.</p>
+    {% endfor %}
+  </div>
+
+  <div class="card">
+    <div class="muted" style="font-size:0.8rem; text-transform:uppercase; margin-bottom:0.5rem;">Storico attività</div>
+    {% for a in attivita %}
+      <div style="border-bottom:1px solid var(--border); padding:0.4rem 0; font-size:0.85rem;">
+        <b>{{ a.tipo }}</b> · {{ a.data }} — {{ a.descrizione|default:"" }}
+      </div>
+    {% empty %}
+      <p class="muted">Nessuna attività registrata per questa azienda.</p>
+    {% endfor %}
+  </div>
+{% endblock %}

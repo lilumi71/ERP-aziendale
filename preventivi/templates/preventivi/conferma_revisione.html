@@ -1,0 +1,15 @@
+{% extends "core/base.html" %}
+{% block title %}Nuova revisione – ERP Aziendale{% endblock %}
+{% block content %}
+  <h1>Creare una nuova revisione?</h1>
+  <div class="card">
+    <p>Verrà creata la revisione successiva di <b>{{ preventivo.numero_base }}</b>, con le righe attuali copiate come punto di partenza (poi modificabili separatamente).</p>
+    <form method="post">
+      {% csrf_token %}
+      <div style="display:flex; gap:0.6rem;">
+        <button class="btn" type="submit">Crea nuova revisione</button>
+        <a class="btn secondary" href="{{ preventivo.get_absolute_url }}">Annulla</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}

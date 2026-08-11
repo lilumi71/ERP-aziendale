@@ -1,0 +1,17 @@
+{% extends "core/base.html" %}
+{% block title %}Modifica voce – ERP Aziendale{% endblock %}
+{% block content %}
+  <h1>Modifica voce — {{ riga.nome }}</h1>
+  <div class="card">
+    <form method="post">
+      {% csrf_token %}
+      <div class="field-grid">
+        {{ form.as_p }}
+      </div>
+      <div style="display:flex; gap:0.6rem; margin-top:1rem;">
+        <button class="btn" type="submit">Salva</button>
+        <a class="btn secondary" href="{{ riga.preventivo.get_absolute_url }}">Annulla</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}
