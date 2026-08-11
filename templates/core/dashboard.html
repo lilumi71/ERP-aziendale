@@ -1,0 +1,26 @@
+{% extends "core/base.html" %}
+{% block title %}Dashboard – ERP Aziendale{% endblock %}
+{% block content %}
+  <h1>Dashboard</h1>
+  <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:1rem;">
+    <div class="card">
+      <div style="color:var(--muted); font-size:0.85rem;">Clienti attivi</div>
+      <div style="font-size:1.8rem; font-weight:600;">{{ n_clienti }}</div>
+    </div>
+    <div class="card">
+      <div style="color:var(--muted); font-size:0.85rem;">Fornitori attivi</div>
+      <div style="font-size:1.8rem; font-weight:600;">{{ n_fornitori }}</div>
+    </div>
+    <div class="card">
+      <div style="color:var(--muted); font-size:0.85rem;">Prodotti a catalogo</div>
+      <div style="font-size:1.8rem; font-weight:600;">{{ n_prodotti }}</div>
+    </div>
+    <div class="card">
+      <div style="color:var(--muted); font-size:0.85rem;">Valore magazzino</div>
+      <div style="font-size:1.8rem; font-weight:600;">&euro; {{ valore_magazzino|floatformat:2 }}</div>
+    </div>
+  </div>
+  <p style="margin-top:1.5rem; color:var(--muted);">
+    Usa <a href="{% url 'admin:index' %}">Gestione dati</a> per inserire e modificare anagrafiche e prodotti.
+  </p>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "core/base.html" %}
+{% block title %}Accedi – ERP Aziendale{% endblock %}
+{% block content %}
+  <div class="card" style="max-width:360px; margin:3rem auto;">
+    <h1 style="font-size:1.3rem;">Accedi</h1>
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit" style="background:var(--accent); color:#fff; border:0; border-radius:6px; padding:0.5rem 1rem; cursor:pointer;">
+        Accedi
+      </button>
+    </form>
+  </div>
+{% endblock %}
